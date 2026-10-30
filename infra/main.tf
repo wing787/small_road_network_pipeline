@@ -14,3 +14,27 @@ provider "aws" {
 resource "aws_s3_bucket" "terraform_lab" {
   bucket = "small-road-network-pipeline-bytf-k8m2"
 }
+
+resource "aws_s3_bucket_public_access_block" "terraform_lab" {
+  bucket                  = aws_s3_bucket.terraform_lab.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "terraform_lab" {
+  bucket = aws_s3_bucket.terraform_lab.id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256" # `aws s3api get-bucket-encryption --bucket <バケット名>`でわかる値
+    }
+  }
+}
+
+resource "aws_s3_bucket_versioning" "terraform_lab" {
+  bucket = aws_s3_bucket.terraform_lab.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
