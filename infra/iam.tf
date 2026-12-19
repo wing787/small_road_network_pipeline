@@ -42,9 +42,11 @@ resource "aws_iam_role_policy_attachment" "task_role_bucket_rw" {
   policy_arn = aws_iam_policy.pipeline_bucket_rw.arn
 }
 
-# ① 権限の中身
+# 実行ロール: ECS がイメージを取得し、ログを書き込むときの権限。
+# AWS 管理ポリシー（AmazonECSTaskExecutionRolePolicy）は全リポジトリ・全ロググループが
+# 対象なので使わず、このパイプラインの分だけに絞る。
 data "aws_iam_policy_document" "execution_role" {
-  # ECRへのログイン
+  # ECR へのログイン。レジストリ全体に対する操作なので、リポジトリ単位には絞れない
   statement {
     actions   = ["ecr:GetAuthorizationToken"]
     resources = ["*"]
@@ -54,34 +56,29 @@ data "aws_iam_policy_document" "execution_role" {
   statement {
     actions = [
       "ecr:BatchCheckLayerAvailability",
-      # レイヤーのダウンロード URL を得る
       "ecr:GetDownloadUrlForLayer",
-      # イメージのマニフェストを得る
       "ecr:BatchGetImage",
     ]
-    resources = [aws_ecr_repository.pipeline.arn] # ecr.tf のリポジトリの ARN を参照
+    resources = [aws_ecr_repository.pipeline.arn]
   }
 
-  # ログの書き込み（このロググループだけ）
+  # ログの書き込み（このロググループだけ）。書き込み先はグループ内のログストリームなので :* が要る
   statement {
-    actions   = ["logs:CreateLogStream", "logs:PutLogEvents"]  # ストリームを作る / 書き込む
-    resources = ["${aws_cloudwatch_log_group.pipeline.arn}:*"] # logs.tf のロググループの ARN を埋め込む
+    actions   = ["logs:CreateLogStream", "logs:PutLogEvents"]
+    resources = ["${aws_cloudwatch_log_group.pipeline.arn}:*"]
   }
 }
 
-# ② ①をポリシーとして AWS に作る
 resource "aws_iam_policy" "execution_role" {
   name   = "small-road-network-pipeline-execution"
   policy = data.aws_iam_policy_document.execution_role.json
 }
 
-# ③ 実行ロール本体
 resource "aws_iam_role" "execution_role" {
   name               = "small-road-network-pipeline-execution-role"
-  assume_role_policy = data.aws_iam_policy_document.ecs_tasks_assume.json # 信頼ポリシーは既存のものを使い回す
+  assume_role_policy = data.aws_iam_policy_document.ecs_tasks_assume.json
 }
 
-# ④ ②と③を結び付ける
 resource "aws_iam_role_policy_attachment" "execution_role" {
   role       = aws_iam_role.execution_role.name
   policy_arn = aws_iam_policy.execution_role.arn
