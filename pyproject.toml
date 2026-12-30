@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "boto3>=1.45.11",
     "geoalchemy2>=0.20.0",
     "geopandas>=1.1.4",
     "httpx>=0.28.1",
