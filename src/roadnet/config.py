@@ -47,6 +47,14 @@ class Settings(BaseSettings):
     output_parquet_filename: str = "roads_all.parquet"
     output_fgb_filename: str = "roads_all.fgb"
 
+    # --- S3（ECS では Terraform がタスク定義の environment で渡す） ---
+    # バケット名は既定値なし。S3 を使うサブコマンドの中で、無ければ止める。
+    s3_bucket: str | None = None
+    s3_raw_prefix: str = "raw/"
+    s3_output_prefix: str = "output/"
+    # 出力先 output/<run_id>/ の部分。ECS ではイメージのタグを入れる
+    run_id: str = "local"
+
     # --- PostGIS（開発専用の認証情報。compose.yaml / README 参照） ---
     # デフォルトの DSN は compose のサービス名 `postgis` を指す。ホストからは:
     # ROADNET_DATABASE_URL=postgresql+psycopg://roadnet:roadnet@localhost:5432/roadnet

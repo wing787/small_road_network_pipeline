@@ -46,7 +46,7 @@ python_version = "3.12"
 strict = true
 # geopandas / pyogrio ship no (or partial) type stubs; silence "missing import" noise.
 [[tool.mypy.overrides]]
-module = ["geopandas.*", "pyogrio.*", "shapely.*", "pyarrow.*"]
+module = ["geopandas.*", "pyogrio.*", "shapely.*", "pyarrow.*", "boto3.*", "botocore.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
